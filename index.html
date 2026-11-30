@@ -87,16 +87,38 @@ document.getElementById("items").innerHTML=
 cart.length?cart.map(p=>p.name+" - "+p.price.toLocaleString("fr-FR")+" FCFA").join("<br>"):"Votre panier est vide.";
 }
 
-function order(){
-if(!cart.length){alert("Votre panier est vide !");return;}
-if(WHATSAPP==="228XXXXXXXX"){
+fuif(!cart.length){alert("Votre panier est vide !");return;}
+if(WHATSAPP==="22899570452"){
 alert("Le numéro WhatsApp du commerçant doit être configuré.");
 return;
 }
-let message="Bonjour, je souhaite commander :\n";
-cart.forEach(p=>message+=p.name+" : "+p.price+" FCFA\n");
-message+="Total : "+cart.reduce((s,p)=>s+p.price,0)+" FCFA";
-window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message),"_blank");
+
+function order(){
+  if(!cart.length){
+    alert("Votre panier est vide !");
+    return;
+  }
+
+  if(WHATSAPP.includes("X")){
+    alert("Le numéro WhatsApp doit être configuré.");
+    return;
+  }
+
+  let message = "Bonjour, je souhaite commander :\n";
+
+  cart.forEach(p => {
+    message += p.name + " : " + p.price + " FCFA\n";
+  });
+
+  message += "Total : " +
+    cart.reduce((s,p) => s + p.price, 0) + " FCFA";
+
+  const url = "https://wa.me/" + WHATSAPP +
+    "?text=" + encodeURIComponent(message);
+
+  window.location.href = url;
+}
+  
 }
 
 render();
