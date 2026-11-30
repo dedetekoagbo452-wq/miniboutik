@@ -1,1 +1,105 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniBoutik</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f6f5;color:#222}
+header{background:#087b50;color:white;padding:22px;text-align:center}
+header h1{margin:0;font-size:28px}
+main{max-width:950px;margin:auto;padding:18px}
+input{width:100%;padding:14px;border:1px solid #ddd;border-radius:9px;font-size:16px;margin:12px 0}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.product{background:white;padding:14px;border-radius:12px;box-shadow:0 2px 8px #ddd}
+.emoji{text-align:center;font-size:42px}
+.price{color:#087b50;font-weight:bold}
+button{background:#087b50;color:white;border:0;border-radius:8px;padding:12px;cursor:pointer}
+.product button{width:100%}
+#cart{background:white;padding:16px;border-radius:12px;margin-top:25px}
+#cart button{width:100%;margin-top:10px}
+h2{color:#087b50}
+footer{text-align:center;padding:25px;color:#777}
+@media(min-width:650px){.products{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🛍️ MiniBoutik</h1>
+<p>Les bonnes affaires, près de chez vous !</p>
+</header>
+
+<main>
+<h2>Nos produits</h2>
+<input id="search" placeholder="🔎 Rechercher un produit..." oninput="render()">
+
+<div class="products" id="products"></div>
+
+<div id="cart">
+<h2>🛒 Mon panier (<span id="count">0</span>)</h2>
+<div id="items">Votre panier est vide.</div>
+<p>Total : <strong id="total">0 FCFA</strong></p>
+<button onclick="order()">Commander sur WhatsApp</button>
+</div>
+</main>
+
+<footer>© 2026 MiniBoutik - Tous droits réservés</footer>
+
+<script>
+const WHATSAPP = "228XXXXXXXX";
+
+const products = [
+{name:"Chaussures",price:12000,emoji:"👟"},
+{name:"Sac",price:8000,emoji:"🎒"},
+{name:"Montre",price:6000,emoji:"⌚"},
+{name:"Téléphone",price:55000,emoji:"📱"},
+{name:"Écouteurs",price:5000,emoji:"🎧"},
+{name:"Vêtement",price:10000,emoji:"👕"}
+];
+
+let cart=[];
+
+function render(){
+const q=document.getElementById("search").value.toLowerCase();
+document.getElementById("products").innerHTML=
+products.filter(p=>p.name.toLowerCase().includes(q)).map(p=>`
+<div class="product">
+<div class="emoji">${p.emoji}</div>
+<h3>${p.name}</h3>
+<p class="price">${p.price.toLocaleString("fr-FR")} FCFA</p>
+<button onclick="add('${p.name}')">Ajouter au panier</button>
+</div>`).join("");
+}
+
+function add(name){
+cart.push(products.find(p=>p.name===name));
+update();
+}
+
+function update(){
+document.getElementById("count").textContent=cart.length;
+document.getElementById("total").textContent=
+cart.reduce((s,p)=>s+p.price,0).toLocaleString("fr-FR")+" FCFA";
+document.getElementById("items").innerHTML=
+cart.length?cart.map(p=>p.name+" - "+p.price.toLocaleString("fr-FR")+" FCFA").join("<br>"):"Votre panier est vide.";
+}
+
+function order(){
+if(!cart.length){alert("Votre panier est vide !");return;}
+if(WHATSAPP==="228XXXXXXXX"){
+alert("Le numéro WhatsApp du commerçant doit être configuré.");
+return;
+}
+let message="Bonjour, je souhaite commander :\n";
+cart.forEach(p=>message+=p.name+" : "+p.price+" FCFA\n");
+message+="Total : "+cart.reduce((s,p)=>s+p.price,0)+" FCFA";
+window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message),"_blank");
+}
+
+render();
+</script>
+</body>
+</html>
